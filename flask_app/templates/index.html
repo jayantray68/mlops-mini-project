@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentiment AI – Advanced Prediction Engine</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #070913;
+            --surface: rgba(16, 20, 38, 0.6);
+            --surface-border: rgba(255, 255, 255, 0.08);
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --accent-light: #818cf8;
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.2);
+            --danger: #f43f5e;
+            --danger-glow: rgba(244, 63, 94, 0.2);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+            padding: 40px 20px;
+        }
+
+        /* Decorative Background Gradients */
+        body::before {
+            content: '';
+            position: absolute;
+            top: -10%;
+            left: -10%;
+            width: 50%;
+            height: 50%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+            z-index: -1;
+            filter: blur(80px);
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            bottom: -10%;
+            right: -10%;
+            width: 50%;
+            height: 50%;
+            background: radial-gradient(circle, rgba(129, 140, 248, 0.1) 0%, transparent 70%);
+            z-index: -1;
+            filter: blur(80px);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent-light);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(32px, 5vw, 44px);
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1.2;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 16px;
+            max-width: 480px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* Glass Card */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 24px;
+        }
+
+        .card:hover {
+            box-shadow: 0 32px 70px rgba(99, 102, 241, 0.1), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 160px;
+            background: rgba(5, 7, 16, 0.7);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 16px;
+            line-height: 1.6;
+            resize: none;
+            transition: all 0.3s;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px var(--accent-glow), 
+                        inset 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Premium Button */
+        .btn-predict {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent) 0%, #4f46e5 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: var(--radius-md);
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 20px var(--accent-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(99, 102, 241, 0.5);
+            background: linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%);
+        }
+
+        .btn-predict:active {
+            transform: translateY(0);
+        }
+
+        /* Results Display */
+        .result-box {
+            margin-top: 32px;
+            border-top: 1px solid var(--surface-border);
+            padding-top: 32px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .result-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sentiment-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .sentiment-Happy {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--success);
+            box-shadow: 0 8px 30px var(--success-glow);
+        }
+
+        .sentiment-Sad {
+            background: rgba(244, 63, 94, 0.15);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            color: var(--danger);
+            box-shadow: 0 8px 30px var(--danger-glow);
+        }
+
+        /* Email Status Alert */
+        .email-status {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-top: 24px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .email-status.success {
+            border-color: rgba(16, 185, 129, 0.3);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .email-status.success .status-icon {
+            color: var(--success);
+        }
+
+        .email-status.skipped {
+            border-color: rgba(245, 158, 11, 0.3);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .email-status.skipped .status-icon {
+            color: #f59e0b;
+        }
+
+        .email-status.error {
+            border-color: rgba(244, 63, 94, 0.3);
+            background: rgba(244, 63, 94, 0.05);
+        }
+
+        .email-status.error .status-icon {
+            color: var(--danger);
+        }
+
+        .status-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .status-info h4 {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .status-info p {
+            color: var(--text-secondary);
+        }
+
+        .status-info code {
+            display: block;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #cbd5e1;
+            word-break: break-all;
+        }
+
+        /* Footer Info */
+        .meta-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 32px;
+            font-size: 12px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--surface-border);
+            padding-top: 20px;
+        }
+
+        .meta-footer span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .meta-footer strong {
+            color: var(--accent-light);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        footer a {
+            color: var(--accent-light);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="brand-badge">⚡ MLOps Pipeline</div>
+            <h1>Sentiment Analysis AI</h1>
+            <p class="subtitle">Enter text to perform sentiment classification and automatically dispatch results to the deployment email account.</p>
+        </header>
+
+        <!-- Main Card -->
+        <div class="card">
+            <form action="/predict" method="POST" id="predictForm">
+                <div class="form-group">
+                    <label for="inputText">📝 Input Sentence / Paragraph</label>
+                    <textarea id="inputText" name="text" placeholder="Type your text here (e.g., 'I am having an amazing day training ML models!')..." required>{{ original_text or '' }}</textarea>
+                </div>
+                
+                <button type="submit" class="btn-predict" id="predictBtn">
+                    <span>Analyze Sentiment</span> ✨
+                </button>
+            </form>
+
+            <!-- Results Section -->
+            {% if result is not none %}
+            <div class="result-box">
+                <div class="result-header">
+                    <span class="result-title">Model Sentiment Classification</span>
+                    <div class="sentiment-badge sentiment-{{ sentiment }}">
+                        {% if sentiment == 'Happy' %}😊 {{ sentiment }}{% else %}😢 {{ sentiment }}{% endif %}
+                    </div>
+                </div>
+
+                <!-- Email Notification Card -->
+                {% if email_success %}
+                <div class="email-status success">
+                    <div class="status-icon">📨</div>
+                    <div class="status-info">
+                        <h4>Notification Sent</h4>
+                        <p>{{ email_msg }}</p>
+                    </div>
+                </div>
+                {% else %}
+                <div class="email-status {% if 'not set' in email_msg %}skipped{% else %}error{% endif %}">
+                    <div class="status-icon">ℹ️</div>
+                    <div class="status-info">
+                        <h4>Email Dispatch skipped / failed</h4>
+                        <p>{{ email_msg }}</p>
+                        {% if 'not set' in email_msg %}
+                        <p style="margin-top: 8px; font-size:12px;">To enable notifications to <strong>jayantray68@gmail.com</strong>, set these environment variables on your system or server:</p>
+                        <code>SET SMTP_EMAIL=your-gmail@gmail.com<br>SET SMTP_PASSWORD=your-app-password</code>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Footer details -->
+                <div class="meta-footer">
+                    <span>Engine: <strong>Logistic Regression</strong></span>
+                    <span>Pipeline registry: <strong>{{ model_source }}</strong></span>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if error %}
+            <div class="email-status error" style="margin-top: 24px;">
+                <div class="status-icon">⚠️</div>
+                <div class="status-info">
+                    <h4>Error Occurred</h4>
+                    <p>{{ error }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <footer>
+            <p>Target Account: <strong>jayantray68@gmail.com</strong> | Connected with Git account <strong>Gaurav-277</strong></p>
+        </footer>
+    </div>
+
+    <script>
+        // Disable predict button on form submit to prevent multiple requests
+        const form = document.getElementById('predictForm');
+        const btn = document.getElementById('predictBtn');
+        if (form && btn) {
+            form.addEventListener('submit', () => {
+                btn.disabled = true;
+                btn.style.opacity = '0.7';
+                btn.style.cursor = 'not-allowed';
+                btn.querySelector('span').textContent = 'Analyzing & Mailing...';
+            });
+        }
+    </script>
+
+</body>
+</html>
